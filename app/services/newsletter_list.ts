@@ -8,13 +8,8 @@ export function openingDate(value?: string): string | null {
   return DateTime.fromISO(value, { zone: 'utc' }).toISO()
 }
 
-type Contact = {
-  id: number
-  createdAt: string
-  email?: string
-  emailBlacklisted: boolean
-  listIds: number[]
-  listUnsubscribed?: number[]
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 // The form creates the contact and joins the list in the same request, without upsert.
@@ -32,24 +27,35 @@ export async function countSignups(since: string, apiKey: string): Promise<numbe
     const response = await fetch(url, { signal, redirect: 'error', headers: { 'api-key': apiKey } })
     if (!response.ok) throw new Error('Newsletter unavailable')
 
-    const page: { count: number; contacts: Contact[] } = await response.json()
+    const page: unknown = await response.json()
+    if (!isObject(page) || typeof page.count !== 'number' || !Array.isArray(page.contacts)) {
+      throw new Error('Invalid newsletter page')
+    }
     total ??= page.count
     if (
       !Number.isSafeInteger(total) ||
       total < 0 ||
       total !== page.count ||
-      !Array.isArray(page.contacts) ||
       (!page.contacts.length && total > 0) ||
       seen.size + page.contacts.length > total
     )
       throw new Error('Incomplete newsletter page')
 
-    for (const contact of page.contacts) {
+    const contacts: unknown[] = page.contacts
+    for (const contact of contacts) {
+      if (
+        !isObject(contact) ||
+        typeof contact.id !== 'number' ||
+        typeof contact.createdAt !== 'string'
+      ) {
+        throw new Error('Invalid newsletter entry')
+      }
       const created = Date.parse(contact.createdAt)
       if (
         !Number.isSafeInteger(contact.id) ||
         seen.has(contact.id) ||
         !Number.isFinite(created) ||
+        (contact.email !== undefined && typeof contact.email !== 'string') ||
         typeof contact.emailBlacklisted !== 'boolean' ||
         !Array.isArray(contact.listIds) ||
         !contact.listIds.includes(NEWSLETTER_LIST_ID) ||
