@@ -53,6 +53,7 @@ async function loadCatalogue() {
 const snapshot = recordShop(
   loadCatalogue,
   env.get('BREVO_API_KEY'),
+  env.get('BREVO_CONTACT_LIST_ID'),
   env.get('MACOMISYON_NEWSLETTER_SINCE')
 )
 

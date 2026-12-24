@@ -60,7 +60,7 @@ function Newsletter({ errors }: Pick<HomeProps, 'errors'>) {
       preserveScroll: true,
       ...newsletterTracking('listener', () => {
         userForm.reset()
-        setUserMessage('Tu es inscrit·e. Rendez-vous au prochain récap !')
+        setUserMessage('Merci, ta demande a bien été prise en compte.')
       }),
     })
   }
@@ -75,7 +75,7 @@ function Newsletter({ errors }: Pick<HomeProps, 'errors'>) {
       preserveScroll: true,
       ...newsletterTracking('artist', () => {
         artistForm.reset()
-        setArtistMessage('Merci, ton inscription a bien été enregistrée.')
+        setArtistMessage('Merci, ta demande a bien été prise en compte.')
       }),
     })
   }

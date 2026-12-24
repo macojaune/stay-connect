@@ -1,8 +1,5 @@
 import { DateTime } from 'luxon'
 
-// #StayConnect is the form's list. BREVO_CONTACT_LIST_ID is for the separate weekly recap.
-export const NEWSLETTER_LIST_ID = 3
-
 export function openingDate(value?: string): string | null {
   if (!value || !/T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|\+00:00)$/.test(value)) return null
   return DateTime.fromISO(value, { zone: 'utc' }).toISO()
@@ -12,17 +9,18 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-// The form creates the contact and joins the list in the same request, without upsert.
-// Brevo's createdAt dates that creation, not later imports of pre-existing contacts.
+// Brevo supplies the contact creation date, not the list admission date. Count only
+// confirmed new contacts. modifiedAt would count unrelated profile edits as signups.
 // https://developers.brevo.com/reference/get-contacts-from-list
-export async function countSignups(since: string, apiKey: string): Promise<number> {
+export async function countSignups(since: string, apiKey: string, listId: number): Promise<number> {
+  if (!Number.isSafeInteger(listId) || listId < 1) throw new Error('Invalid newsletter list')
   const start = Date.parse(since)
   const signal = AbortSignal.timeout(5000)
   const seen = new Set<number>()
   let count = 0
   let total: number | undefined
   do {
-    const url = new URL(`https://api.brevo.com/v3/contacts/lists/${NEWSLETTER_LIST_ID}/contacts`)
+    const url = new URL(`https://api.brevo.com/v3/contacts/lists/${listId}/contacts`)
     url.search = `limit=500&offset=${seen.size}&sort=desc`
     const response = await fetch(url, { signal, redirect: 'error', headers: { 'api-key': apiKey } })
     if (!response.ok) throw new Error('Newsletter unavailable')
@@ -58,7 +56,7 @@ export async function countSignups(since: string, apiKey: string): Promise<numbe
         (contact.email !== undefined && typeof contact.email !== 'string') ||
         typeof contact.emailBlacklisted !== 'boolean' ||
         !Array.isArray(contact.listIds) ||
-        !contact.listIds.includes(NEWSLETTER_LIST_ID) ||
+        !contact.listIds.includes(listId) ||
         (contact.listUnsubscribed !== undefined && !Array.isArray(contact.listUnsubscribed))
       )
         throw new Error('Inconsistent newsletter page')
@@ -67,7 +65,7 @@ export async function countSignups(since: string, apiKey: string): Promise<numbe
         created >= start &&
         contact.email &&
         !contact.emailBlacklisted &&
-        !contact.listUnsubscribed?.includes(NEWSLETTER_LIST_ID)
+        !contact.listUnsubscribed?.includes(listId)
       )
         count++
     }
