@@ -216,7 +216,7 @@ export default function Home({ errors, timelineData, artists, remainingArtistsCo
 
                   {userSuccess && (
                     <div className="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-md text-sm text-center">
-                      🎉 Merci ! Tu es maintenant inscrit·e à la newsletter.
+                      Merci, ta demande a bien été prise en compte.
                     </div>
                   )}
 
@@ -269,7 +269,7 @@ export default function Home({ errors, timelineData, artists, remainingArtistsCo
 
                   {artistSuccess && (
                     <div className="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-md text-sm text-center">
-                      🎵 Parfait ! Bienvenue dans la communauté d'artistes.
+                      Merci, ta demande a bien été prise en compte.
                     </div>
                   )}
 

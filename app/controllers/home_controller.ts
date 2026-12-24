@@ -1,5 +1,5 @@
 import env from '#start/env'
-import { registerNewsletterContact, signupError } from '#services/newsletter_signup'
+import { registerNewsletterContact } from '#services/newsletter_signup'
 import { createLeadValidator } from '#validators/newsletter'
 import type { HttpContext } from '@adonisjs/core/http'
 import { ContactsApi, ContactsApiApiKeys } from '@getbrevo/brevo'
@@ -289,9 +289,11 @@ export default class HomeController {
       const contactsApi = new ContactsApi()
       contactsApi.setApiKey(ContactsApiApiKeys.apiKey, env.get('BREVO_API_KEY'))
       try {
-        await registerNewsletterContact(contactsApi, payload, env.get('BREVO_SIGNUP_RECAP_LIST_ID'))
-      } catch (error) {
-        session.flash('errors', { email: signupError(error) })
+        await registerNewsletterContact(contactsApi, payload, env.get('BREVO_CONTACT_LIST_ID'))
+      } catch {
+        session.flash('errors', {
+          email: 'Inscription impossible pour le moment. Réessaie plus tard.',
+        })
         return response.redirect().toRoute('home')
       }
     } else {

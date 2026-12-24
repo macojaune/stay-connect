@@ -1,15 +1,16 @@
 import { test } from '@japa/runner'
 import { mock } from 'node:test'
-import { countSignups, NEWSLETTER_LIST_ID } from '#services/newsletter_list'
+import { countSignups } from '#services/newsletter_list'
 import { recordShop, validCovers } from '#services/record_shop'
 
+const listId = 42
 const opening = '2026-12-24T00:00:00.000Z'
 const contact = (id: number) => ({
   id,
   email: `fixture-${id}@example.test`,
   createdAt: opening,
   emailBlacklisted: false,
-  listIds: [NEWSLETTER_LIST_ID],
+  listIds: [listId],
 })
 const catalogue = async () => ({ releases: [], totals: { releases: 42, artists: 12 } })
 
@@ -31,30 +32,41 @@ test.group('Maco’misyon record shop', (group) => {
       return Response.json({ count: 0, contacts: [] })
     }
     for (const date of [undefined, '2026-02-31T12:00:00Z', '2026-12-24T00:00:00']) {
-      const read = recordShop(catalogue, 'fixture', date)
+      const read = recordShop(catalogue, 'fixture', listId, date)
       const { newsletter } = await read()
       assert.deepEqual(newsletter, { count: null, since: null })
     }
     assert.equal(calls, 0)
   })
 
+  test('returns zero for an empty list and null when Brevo is unavailable', async ({ assert }) => {
+    globalThis.fetch = async () => Response.json({ count: 0, contacts: [] })
+    const empty = await recordShop(catalogue, 'fixture', listId, opening)()
+    assert.deepEqual(empty.newsletter, { count: 0, since: opening })
+
+    globalThis.fetch = async () => new Response(null, { status: 503 })
+    const unavailable = await recordShop(catalogue, 'fixture', listId, opening)()
+    assert.deepEqual(unavailable.newsletter, { count: null, since: opening })
+    assert.deepEqual(unavailable.totals, empty.totals)
+  })
+
   test('counts active contacts across pages, including the opening instant', async ({ assert }) => {
     const offsets: string[] = []
     globalThis.fetch = async (input) => {
       const url = new URL(String(input))
-      assert.equal(url.pathname, `/v3/contacts/lists/${NEWSLETTER_LIST_ID}/contacts`)
+      assert.equal(url.pathname, `/v3/contacts/lists/${listId}/contacts`)
       offsets.push(url.searchParams.get('offset')!)
       const contacts =
         offsets.length === 1
           ? [contact(1), { ...contact(2), emailBlacklisted: true }]
           : [
-              { ...contact(3), listUnsubscribed: [NEWSLETTER_LIST_ID] },
+              { ...contact(3), listUnsubscribed: [listId] },
               { ...contact(4), listUnsubscribed: [99] },
               { ...contact(5), createdAt: '2026-12-23T23:59:59.999Z', modifiedAt: opening },
             ]
       return Response.json({ contacts, count: 5 })
     }
-    assert.equal(await countSignups(opening, 'fixture'), 2)
+    assert.equal(await countSignups(opening, 'fixture', listId), 2)
     assert.deepEqual(offsets, ['0', '2'])
   })
 
@@ -62,7 +74,7 @@ test.group('Maco’misyon record shop', (group) => {
     for (const last of [[], [contact(1)]]) {
       const pages = [[contact(1)], last]
       globalThis.fetch = async () => Response.json({ count: 2, contacts: pages.shift() })
-      const read = recordShop(catalogue, 'fixture', opening)
+      const read = recordShop(catalogue, 'fixture', listId, opening)
       const { newsletter } = await read()
       assert.deepEqual(newsletter, { count: null, since: opening })
       assert.isEmpty(pages)
@@ -88,6 +100,7 @@ test.group('Maco’misyon record shop', (group) => {
         return catalogue()
       },
       'fixture',
+      listId,
       opening
     )
     const [first, concurrent] = await Promise.all([read(), read()])

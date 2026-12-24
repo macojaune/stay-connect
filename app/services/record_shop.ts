@@ -43,6 +43,7 @@ export async function validCovers(candidates: RecordShopRelease[]) {
 export function recordShop(
   loadCatalogue: () => Promise<Catalogue>,
   apiKey: string,
+  listId: number,
   opening?: string
 ) {
   const since = openingDate(opening)
@@ -53,7 +54,7 @@ export function recordShop(
   async function refresh(): Promise<Snapshot> {
     const [catalogue, count] = await Promise.all([
       loadCatalogue().catch(() => null),
-      since ? countSignups(since, apiKey).catch(() => null) : null,
+      since ? countSignups(since, apiKey, listId).catch(() => null) : null,
     ])
     const fallback = catalogue ?? cached
     expires = Date.now() + (!catalogue || (since && count === null) ? 30_000 : 300_000)
