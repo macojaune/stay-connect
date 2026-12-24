@@ -95,7 +95,7 @@
     const fromMacomisyon = new URLSearchParams(location.search).get('utm_source') === 'macomisyon';
     window.stayconnectBeforeSend = function (_type, payload) {
       const url = new URL(payload.url, location.origin);
-      const isPublic = path => /^\/(sorties\/(?:[a-z0-9_'-]|%27)+|artistes(?:\/[a-z0-9-]+)?)?\/?$/i.test(path);
+      const isPublic = path => /^\/(sorties\/(?:[a-z0-9_'.!()+-]|%2[7b])+|artistes(?:\/[a-z0-9-]+)?)?\/?$/i.test(path);
       if (!isPublic(location.pathname) || !isPublic(url.pathname)) return false;
       if (payload.referrer) payload.referrer = new URL(payload.referrer).origin;
       if (fromMacomisyon) {
