@@ -1,4 +1,5 @@
 import env from '#start/env'
+import { NEWSLETTER_LIST_ID } from '#services/newsletter_list'
 import { createLeadValidator } from '#validators/newsletter'
 import type { HttpContext } from '@adonisjs/core/http'
 import { ContactsApi, ContactsApiApiKeys } from '@getbrevo/brevo'
@@ -291,7 +292,7 @@ export default class HomeController {
       try {
         await contactsApi.createContact({
           email: payload?.email,
-          listIds: [3],
+          listIds: [NEWSLETTER_LIST_ID],
           attributes: {
             IS_ARTIST: payload.type === 'artist' ? 'true' : 'false',
             ARTIST_NAME: payload.artistName,
