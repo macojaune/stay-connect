@@ -4,7 +4,7 @@ import { territoryLabels } from '#contracts/territories'
 import React, { useEffect, useMemo, useState } from 'react'
 import EditorialLayout from '~/layouts/EditorialLayout'
 import ImageWithFallback from '~/components/editorial/ImageWithFallback'
-import { trackPlatformOpened, trackPullUp } from '~/lib/analytics'
+import { trackPlatformOpened, trackPullUp, trackReleaseOpened } from '~/lib/analytics'
 import { markLeaderboardDirty } from '~/lib/leaderboard_refresh'
 import '~/css/release-editorial.css'
 import { Head, Link, router, usePage } from '@inertiajs/react'
@@ -224,6 +224,10 @@ const ReleaseShow: React.FC<ReleaseShowProps> = ({ release, shareUrl }) => {
 
     return artists
   }, [release.artist, release.featuredArtists])
+
+  useEffect(() => {
+    trackReleaseOpened(release.slug)
+  }, [release.slug])
 
   useEffect(() => {
     if (extraLinks.length === 0) {

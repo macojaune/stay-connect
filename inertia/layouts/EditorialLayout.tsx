@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Head, Link, usePage } from '@inertiajs/react'
 import { ArrowUpRight, Mail, UserRound } from 'lucide-react'
 import type { SharedProps } from '@adonisjs/inertia/types'
+import { trackNewsletterCta } from '~/lib/analytics'
 import SiteSignature from '~/components/SiteSignature'
 import '~/css/editorial.css'
 
@@ -37,7 +38,11 @@ export default function EditorialLayout({ children }: { children: ReactNode }) {
             <Link href="/artistes" aria-current={path.startsWith('/artistes') ? 'page' : undefined}>
               Les artistes
             </Link>
-            <Link href="/#newsletter-section" className="sc-nav-recap">
+            <Link
+              href="/#newsletter-section"
+              className="sc-nav-recap"
+              onClick={() => trackNewsletterCta('navigation')}
+            >
               <Mail size={16} aria-hidden="true" /> Le récap
             </Link>
           </nav>

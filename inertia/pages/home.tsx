@@ -3,7 +3,7 @@ import { Head, Link, router, useForm, useRemember } from '@inertiajs/react'
 import { ArrowRight, ArrowUpRight, RotateCcw, ListOrdered, CalendarDays } from 'lucide-react'
 import PullUpRecord from '~/components/editorial/PullUpRecord'
 import { getDemoTerritories, territoryLabels } from '~/demo/territories'
-import { trackNewsletterSubscribed } from '~/lib/analytics'
+import { newsletterTracking, trackNewsletterCta } from '~/lib/analytics'
 import { clearLeaderboardDirty, isLeaderboardDirty } from '~/lib/leaderboard_refresh'
 import EditorialLayout from '~/layouts/EditorialLayout'
 import type { TimelineRelease as ReleaseItem, TimelineWeek as Week } from '#contracts/discovery'
@@ -58,13 +58,10 @@ function Newsletter({ errors }: Pick<HomeProps, 'errors'>) {
     setUserMessage('')
     userForm.post('/newsletter', {
       preserveScroll: true,
-      onSuccess: (page) => {
-        if (!page.props.errors || Object.keys(page.props.errors).length === 0) {
-          userForm.reset()
-          setUserMessage('Tu es inscrit·e. Rendez-vous au prochain récap !')
-          trackNewsletterSubscribed('listener')
-        }
-      },
+      ...newsletterTracking('listener', () => {
+        userForm.reset()
+        setUserMessage('Tu es inscrit·e. Rendez-vous au prochain récap !')
+      }),
     })
   }
   const submitArtist = (event: FormEvent) => {
@@ -76,13 +73,10 @@ function Newsletter({ errors }: Pick<HomeProps, 'errors'>) {
     setArtistMessage('')
     artistForm.post('/newsletter', {
       preserveScroll: true,
-      onSuccess: (page) => {
-        if (!page.props.errors || Object.keys(page.props.errors).length === 0) {
-          artistForm.reset()
-          setArtistMessage('Merci, ton inscription a bien été enregistrée.')
-          trackNewsletterSubscribed('artist')
-        }
-      },
+      ...newsletterTracking('artist', () => {
+        artistForm.reset()
+        setArtistMessage('Merci, ton inscription a bien été enregistrée.')
+      }),
     })
   }
   return (
@@ -339,7 +333,7 @@ export default function Home({ timelineData, errors }: HomeProps) {
                 <br />
                 Découvre. Écoute. Un pull-up pour tes coups de cœur.
               </p>
-              <a href="#newsletter-section">
+              <a href="#newsletter-section" onClick={() => trackNewsletterCta('hero')}>
                 Le récap par email <ArrowRight size={17} aria-hidden="true" />
               </a>
             </div>
@@ -432,7 +426,11 @@ export default function Home({ timelineData, errors }: HomeProps) {
                 ? 'Aucune sortie annoncée pour la semaine prochaine.'
                 : 'Aucune sortie répertoriée pour cette semaine.'}
             </p>
-            <a className="sc-button-light" href="#newsletter-section">
+            <a
+              className="sc-button-light"
+              href="#newsletter-section"
+              onClick={() => trackNewsletterCta('catalogue')}
+            >
               Recevoir les prochaines sorties <ArrowRight size={16} aria-hidden="true" />
             </a>
           </div>

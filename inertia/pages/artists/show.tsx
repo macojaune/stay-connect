@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { trackArtistOpened, trackArtistPlatformOpened } from '~/lib/analytics'
 import { Head, Link, usePage } from '@inertiajs/react'
 import type { SharedProps } from '@adonisjs/inertia/types'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Disc3 } from 'lucide-react'
@@ -22,6 +24,10 @@ function ArtistName({ credit }: { credit: ArtistCredit }) {
 
 export default function ArtistShow({ artist, releases, pagination }: ArtistShowProps) {
   const { canManageCatalog } = usePage<SharedProps>().props
+  useEffect(() => {
+    trackArtistOpened()
+  }, [artist.id])
+
   const years = new Map<string, ArtistRelease[]>()
   for (const release of releases) {
     const year = parsedDate(release.date)?.getUTCFullYear().toString() ?? 'Sans date'
@@ -75,7 +81,13 @@ export default function ArtistShow({ artist, releases, pagination }: ArtistShowP
                 aria-label={`Retrouver ${artist.name} sur les plateformes`}
               >
                 {artist.links.map((link) => (
-                  <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">
+                  <a
+                    key={link.url}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackArtistPlatformOpened(link.label)}
+                  >
                     {link.label} <ArrowUpRight size={16} aria-hidden="true" />
                     <span className="sr-only"> (nouvel onglet)</span>
                   </a>

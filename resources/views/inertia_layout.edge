@@ -89,9 +89,18 @@
     rel="stylesheet" />
   @if(env.get('NODE_ENV') === 'production' && env.get('UMAMI_SCRIPT_URL') && env.get('UMAMI_WEBSITE_ID'))
   <script>
-    // Keep the tracker available after Inertia navigation from sign-in to a public page.
+    // Keep only the known campaign across Inertia navigation and newsletter redirects.
+    const fromMacomisyon = new URLSearchParams(location.search).get('utm_source') === 'macomisyon';
     window.stayconnectBeforeSend = function (_type, payload) {
-      if (/^\/(login|register|forgot-password|reset-password|mon-espace|mon-compte|equipe)(\/|$)/.test(window.location.pathname)) return false;
+      const url = new URL(payload.url, location.origin);
+      const isPublic = path => /^\/(sorties\/(?:[a-z0-9_'-]|%27)+|artistes(?:\/[a-z0-9-]+)?)?\/?$/i.test(path);
+      if (!isPublic(location.pathname) || !isPublic(url.pathname)) return false;
+      if (payload.referrer) payload.referrer = new URL(payload.referrer).origin;
+      if (fromMacomisyon) {
+        url.search = '?utm_source=macomisyon';
+        payload.url = url.href;
+        if (payload.name) payload.data = { ...payload.data, utm_source: 'macomisyon' };
+      }
       return payload;
     };
   </script>

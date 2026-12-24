@@ -1,3 +1,4 @@
+import { trackArtistSearch } from '~/lib/analytics'
 import { Head, Link, useForm, usePage } from '@inertiajs/react'
 import type { FormEvent } from 'react'
 import type { SharedProps } from '@adonisjs/inertia/types'
@@ -29,6 +30,7 @@ export default function ArtistsIndex({ artists, filters, pagination, flash }: Ar
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (search.data.q.trim()) trackArtistSearch()
     search.get('/artistes', { preserveState: true, preserveScroll: true })
   }
 
