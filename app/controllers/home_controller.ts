@@ -1,8 +1,8 @@
 import env from '#start/env'
-import { NEWSLETTER_LIST_ID } from '#services/newsletter_list'
+import { registerNewsletterContact, signupError } from '#services/newsletter_signup'
 import { createLeadValidator } from '#validators/newsletter'
 import type { HttpContext } from '@adonisjs/core/http'
-import { ContactsApi, ContactsApiApiKeys, type CreateContact } from '@getbrevo/brevo'
+import { ContactsApi, ContactsApiApiKeys } from '@getbrevo/brevo'
 import logger from '@adonisjs/core/services/logger'
 import Release from '#models/release'
 import Artist from '#models/artist'
@@ -15,16 +15,6 @@ function requireIsoDate(date: DateTime): string {
   const isoDate = date.toISODate()
   if (isoDate === null) throw new RangeError(`Invalid catalogue date: ${date.invalidReason}`)
   return isoDate
-}
-
-function contactErrorMessage(error: unknown): string {
-  if (typeof error === 'object' && error !== null && 'response' in error) {
-    const response = error.response
-    if (typeof response === 'object' && response !== null && 'body' in response) {
-      return errorDetails(response.body).message
-    }
-  }
-  return errorDetails(error).message
 }
 
 export default class HomeController {
@@ -307,32 +297,13 @@ export default class HomeController {
   async subscribe({ request, response, session }: HttpContext) {
     const data = request.all()
     const [errors, payload] = await createLeadValidator.tryValidate(data)
-    let errorMessage = ''
     if (!errors && payload) {
       const contactsApi = new ContactsApi()
       contactsApi.setApiKey(ContactsApiApiKeys.apiKey, env.get('BREVO_API_KEY'))
       try {
-        const attributes: Record<string, string> = {
-          IS_ARTIST: payload.type === 'artist' ? 'true' : 'false',
-        }
-        if (payload.artistName !== undefined) attributes.ARTIST_NAME = payload.artistName
-        if (payload.role !== undefined) attributes.ROLE = payload.role
-        if (payload.username !== undefined) attributes.USERNAME = payload.username
-
-        await contactsApi.createContact({
-          email: payload.email,
-          listIds: [NEWSLETTER_LIST_ID],
-          // SDK 2.2 declares attribute values as object, but Brevo accepts strings.
-          // Only this SDK boundary is asserted; validated contact data stays typed.
-          // https://developers.brevo.com/reference/create-contact
-          attributes: attributes as unknown as CreateContact['attributes'],
-        })
-      } catch (e) {
-        errorMessage =
-          "Une erreur est survenue lors de l'enregistrement de ton inscription : " +
-          contactErrorMessage(e)
-        session.flash('errors', errorMessage)
-        session.flash('old', payload)
+        await registerNewsletterContact(contactsApi, payload, env.get('BREVO_SIGNUP_RECAP_LIST_ID'))
+      } catch (error) {
+        session.flash('errors', { email: signupError(error) })
         return response.redirect().toRoute('home')
       }
     } else {
