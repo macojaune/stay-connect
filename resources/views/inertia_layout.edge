@@ -36,16 +36,18 @@
   <meta name="robots" content="index, follow" />
   <meta name="language" content="fr-FR" />
 
+  @let(shareImage = env.get('APP_URL').replace(/\/$/, '') + '/stayconnect-og.png')
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://stayconnect.marvinl.com/" />
   <meta property="og:title" content="StayConnect - Ne rate plus aucune sortie musicale aux Antilles-Guyane" />
   <meta property="og:description"
     content="Découvrez toutes les nouvelles sorties musicales des Antilles-Guyane en un seul endroit. Suivez vos artistes préférés et ne ratez plus aucune nouveauté musicale caribéenne." />
-  <meta property="og:image" content="https://images.unsplash.com/photo-1587582140428-38110de9f434?q=80" />
+  <meta property="og:image" content="{{ shareImage }}" />
+  <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="StayConnect - Plateforme de découverte musicale des Antilles-Guyane" />
+  <meta property="og:image:alt" content="StayConnect — Les sorties de la semaine en Guadeloupe, Martinique et Guyane" />
   <meta property="og:site_name" content="StayConnect" />
   <meta property="og:locale" content="fr_FR" />
 
@@ -55,8 +57,8 @@
   <meta name="twitter:title" content="StayConnect - Ne rate plus aucune sortie musicale aux Antilles-Guyane" />
   <meta name="twitter:description"
     content="Découvrez toutes les nouvelles sorties musicales des Antilles-Guyane en un seul endroit. Suivez vos artistes préférés et ne ratez plus aucune nouveauté musicale caribéenne." />
-  <meta name="twitter:image" content="https://images.unsplash.com/photo-1587582140428-38110de9f434?q=80" />
-  <meta name="twitter:image:alt" content="StayConnect - Plateforme de découverte musicale des Antilles-Guyane" />
+  <meta name="twitter:image" content="{{ shareImage }}" />
+  <meta name="twitter:image:alt" content="StayConnect — Les sorties de la semaine en Guadeloupe, Martinique et Guyane" />
 
   <!-- Additional SEO Meta Tags -->
   <meta name="theme-color" content="#fd4f00" />
