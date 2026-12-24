@@ -1,3 +1,4 @@
+import { trackTimelineReleaseClick } from '~/lib/analytics'
 import { Link } from '@inertiajs/react'
 import type { NewsItem } from './Timeline'
 
@@ -12,8 +13,7 @@ export default function NewsCard({ item, isUpcoming = false }: NewsCardProps) {
     <Link
       href={`/sorties/${slug}`}
       className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow duration-300 cursor-pointer block"
-      data-umami-event="timeline-release-click"
-      data-umami-event-release={slug}
+      onClick={() => trackTimelineReleaseClick(slug)}
     >
       <div className="flex items-center p-2 gap-4">
         {/* Square Album Cover */}

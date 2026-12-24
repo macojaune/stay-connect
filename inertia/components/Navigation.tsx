@@ -1,3 +1,4 @@
+import { trackNewsletterCta } from '~/lib/analytics'
 import { useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { Button } from '~/components/ui/Button';
@@ -88,7 +89,7 @@ export function Navigation({ isLandingPage }: NavigationProps) {
             )}*/}
             <div className="flex items-center space-x-2">
 
-              <Link href="/#newsletter-section">
+              <Link href="/#newsletter-section" onClick={() => trackNewsletterCta('navigation')}>
                 <Button size="sm">
                   S'inscrire à la newsletter
                 </Button>
@@ -128,7 +129,7 @@ export function Navigation({ isLandingPage }: NavigationProps) {
                 {item.name}
               </Link>
             ))}
-            <Link href="/#newsletter-section" className='items-center w-full'>
+            <Link href="/#newsletter-section" onClick={() => trackNewsletterCta('navigation')} className='items-center w-full'>
               <Button size="lg" className='w-full'>
                 S'inscrire à la newsletter
               </Button>
