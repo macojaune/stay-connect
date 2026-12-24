@@ -1,4 +1,4 @@
-import { trackTimelineReleaseClick } from '~/lib/analytics'
+import { trackTimelineReleaseClick } from '../lib/analytics.js'
 import { Link } from '@inertiajs/react'
 import type { NewsItem } from './Timeline'
 

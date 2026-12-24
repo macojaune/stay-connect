@@ -1,4 +1,4 @@
-import { newsletterTracking, trackNewsletterCta } from '~/lib/analytics'
+import { newsletterTracking, trackNewsletterCta } from '../lib/analytics.js'
 import React from 'react'
 import { Head, useForm } from '@inertiajs/react'
 import AppLayout from '~/layouts/AppLayout'
@@ -31,9 +31,6 @@ export default function Home({ errors, timelineData, artists, remainingArtistsCo
         setUserSuccess(true)
         setTimeout(() => setUserSuccess(false), 5000)
       }),
-      onError: (error) => {
-        if (typeof error === 'string') userForm.setError('email', error)
-      },
     })
   }
   const handleArtistSubmit = (e: FormEvent) => {
@@ -45,9 +42,6 @@ export default function Home({ errors, timelineData, artists, remainingArtistsCo
         setArtistSuccess(true)
         setTimeout(() => setArtistSuccess(false), 5000)
       }),
-      onError: (error) => {
-        if (typeof error === 'string') artistForm.setError('email', error)
-      },
     })
   }
   // const fieldErrors = useMemo(() => {

@@ -1,4 +1,4 @@
-import { trackNewsletterCta } from '~/lib/analytics'
+import { trackNewsletterCta } from '../lib/analytics.js'
 import { useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { Button } from '~/components/ui/Button';

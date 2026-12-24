@@ -2,11 +2,7 @@ type UmamiTracker = {
   track: (event: string, data: Record<string, string>) => void
 }
 
-declare global {
-  interface Window {
-    umami?: UmamiTracker
-  }
-}
+declare const window: { umami?: UmamiTracker }
 
 function track(event: string, data: Record<string, string> = {}) {
   if (typeof window === 'undefined') return

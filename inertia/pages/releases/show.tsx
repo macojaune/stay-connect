@@ -1,4 +1,4 @@
-import { trackPlatformOpened, trackReleaseOpened } from '~/lib/analytics'
+import { trackPlatformOpened, trackReleaseOpened } from '../../lib/analytics.js'
 import React, { useEffect, useMemo, useState } from 'react'
 import AppLayout from '~/layouts/AppLayout'
 import { Head, Link } from '@inertiajs/react'
