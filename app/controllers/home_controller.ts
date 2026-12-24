@@ -1,4 +1,5 @@
 import env from '#start/env'
+import { NEWSLETTER_LIST_ID } from '#services/newsletter_list'
 import { createLeadValidator } from '#validators/newsletter'
 import type { HttpContext } from '@adonisjs/core/http'
 import { ContactsApi, ContactsApiApiKeys, type CreateContact } from '@getbrevo/brevo'
@@ -320,7 +321,7 @@ export default class HomeController {
 
         await contactsApi.createContact({
           email: payload.email,
-          listIds: [3],
+          listIds: [NEWSLETTER_LIST_ID],
           // SDK 2.2 declares attribute values as object, but Brevo accepts strings.
           // Only this SDK boundary is asserted; validated contact data stays typed.
           // https://developers.brevo.com/reference/create-contact

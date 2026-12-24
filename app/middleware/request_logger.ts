@@ -9,6 +9,11 @@ import type { IncomingHttpHeaders } from 'node:http'
  */
 export default class RequestLoggerMiddleware {
   async handle(ctx: HttpContext, next: NextFn) {
+    // Neither newsletter submissions nor the public aggregate need request-level identifiers.
+    if (['/newsletter', '/api/macomisyon/record-shop'].includes(ctx.request.url())) {
+      return next()
+    }
+
     const startTime = process.hrtime()
 
     try {

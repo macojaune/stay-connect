@@ -88,6 +88,8 @@ router
 router.post('/newsletter', '#controllers/home_controller.subscribe')
 
 // API routes group
+router.get('/api/macomisyon/record-shop', '#controllers/record_shop_controller.index')
+
 router
   .group(() => {
     //Telegram bot
