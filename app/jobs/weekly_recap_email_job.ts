@@ -124,7 +124,11 @@ export default class WeeklyRecapEmailJob extends Job {
       }
 
       for (const contact of contacts) {
-        if (!contact.email || contact.emailBlacklisted) {
+        if (
+          !contact.email ||
+          contact.emailBlacklisted ||
+          contact.listUnsubscribed?.includes(listId)
+        ) {
           continue
         }
 

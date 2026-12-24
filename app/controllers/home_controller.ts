@@ -1,5 +1,5 @@
 import env from '#start/env'
-import { NEWSLETTER_LIST_ID } from '#services/newsletter_list'
+import { registerNewsletterContact, signupError } from '#services/newsletter_signup'
 import { createLeadValidator } from '#validators/newsletter'
 import type { HttpContext } from '@adonisjs/core/http'
 import { ContactsApi, ContactsApiApiKeys } from '@getbrevo/brevo'
@@ -285,27 +285,13 @@ export default class HomeController {
   async subscribe({ request, response, session }: HttpContext) {
     const data = request.all()
     const [errors, payload] = await createLeadValidator.tryValidate(data)
-    let errorMessage = ''
     if (!errors && payload) {
       const contactsApi = new ContactsApi()
       contactsApi.setApiKey(ContactsApiApiKeys.apiKey, env.get('BREVO_API_KEY'))
       try {
-        await contactsApi.createContact({
-          email: payload?.email,
-          listIds: [NEWSLETTER_LIST_ID],
-          attributes: {
-            IS_ARTIST: payload.type === 'artist' ? 'true' : 'false',
-            ARTIST_NAME: payload.artistName,
-            ROLE: payload.role,
-            USERNAME: payload.username,
-          },
-        } as any)
-      } catch (e) {
-        errorMessage =
-          "Une erreur est survenue lors de l'enregistrement de ton inscription : " +
-          e.response.body.message
-        session.flash('errors', errorMessage)
-        session.flash('old', payload)
+        await registerNewsletterContact(contactsApi, payload, env.get('BREVO_SIGNUP_RECAP_LIST_ID'))
+      } catch (error) {
+        session.flash('errors', { email: signupError(error) })
         return response.redirect().toRoute('home')
       }
     } else {
