@@ -30,6 +30,8 @@ router.get('/sorties/:slug', '#controllers/release_pages_controller.show').as('r
 router.post('/newsletter', '#controllers/home_controller.subscribe')
 
 // API routes group
+router.get('/api/macomisyon/record-shop', '#controllers/record_shop_controller.index')
+
 router
   .group(() => {
     //Telegram bot

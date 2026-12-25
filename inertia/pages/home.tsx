@@ -1,3 +1,4 @@
+import { newsletterTracking, trackNewsletterCta } from '../lib/analytics.js'
 import React from 'react'
 import { Head, useForm } from '@inertiajs/react'
 import AppLayout from '~/layouts/AppLayout'
@@ -25,25 +26,22 @@ export default function Home({ errors, timelineData, artists, remainingArtistsCo
     e.preventDefault()
     userForm.post('/newsletter', {
       preserveScroll: true,
-      onSuccess: () => {
+      ...newsletterTracking('listener', () => {
         userForm.reset()
         setUserSuccess(true)
         setTimeout(() => setUserSuccess(false), 5000)
-      },
-      onError: (e) => {
-        userForm.setError('email', e)
-      },
+      }),
     })
   }
   const handleArtistSubmit = (e: FormEvent) => {
     e.preventDefault()
     artistForm.post('/newsletter', {
       preserveScroll: true,
-      onSuccess: () => {
+      ...newsletterTracking('artist', () => {
         artistForm.reset()
         setArtistSuccess(true)
         setTimeout(() => setArtistSuccess(false), 5000)
-      },
+      }),
     })
   }
   // const fieldErrors = useMemo(() => {
@@ -88,14 +86,13 @@ export default function Home({ errors, timelineData, artists, remainingArtistsCo
 
               <button
                 onClick={() => {
+                  trackNewsletterCta('hero')
                   document.querySelector('#newsletter-section')?.scrollIntoView({
                     behavior: 'smooth',
                     block: 'start',
                   })
                 }}
                 className="md:mt-8 px-6 py-3 bg-brand text-white rounded-lg hover:bg-brand-dark transition-colors duration-200 font-medium"
-                data-umami-event="newsletter-cta-click"
-                data-umami-event-section="hero"
               >
                 S'inscrire à la newsletter
               </button>
@@ -219,7 +216,7 @@ export default function Home({ errors, timelineData, artists, remainingArtistsCo
 
                   {userSuccess && (
                     <div className="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-md text-sm text-center">
-                      🎉 Merci ! Tu es maintenant inscrit·e à la newsletter.
+                      Merci, ta demande a bien été prise en compte.
                     </div>
                   )}
 
@@ -251,8 +248,6 @@ export default function Home({ errors, timelineData, artists, remainingArtistsCo
                       type="submit"
                       className="mt-auto"
                       disabled={userForm.processing}
-                      data-umami-event="newsletter-submit"
-                      data-umami-event-type="user"
                     >
                       {userForm.processing ? 'Inscription...' : 'Rejoindre'}
                     </Button>
@@ -274,7 +269,7 @@ export default function Home({ errors, timelineData, artists, remainingArtistsCo
 
                   {artistSuccess && (
                     <div className="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-md text-sm text-center">
-                      🎵 Parfait ! Bienvenue dans la communauté d'artistes.
+                      Merci, ta demande a bien été prise en compte.
                     </div>
                   )}
 
@@ -317,8 +312,6 @@ export default function Home({ errors, timelineData, artists, remainingArtistsCo
                       type="submit"
                       variant="secondary"
                       disabled={artistForm.processing}
-                      data-umami-event="newsletter-submit"
-                      data-umami-event-type="artist"
                     >
                       {artistForm.processing ? 'Inscription...' : 'Rejoindre'}
                     </Button>

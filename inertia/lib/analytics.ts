@@ -1,0 +1,51 @@
+type UmamiTracker = {
+  track: (event: string, data: Record<string, string>) => void
+}
+
+declare const window: { umami?: UmamiTracker }
+
+function track(event: string, data: Record<string, string> = {}) {
+  if (typeof window === 'undefined') return
+
+  try {
+    window.umami?.track(event, data)
+  } catch {
+    // Analytics must never interrupt an inscription or an external link.
+  }
+}
+
+export function trackNewsletterCta(section: 'hero' | 'navigation') {
+  track('newsletter-cta-click', { section })
+}
+
+export function newsletterTracking(audience: 'listener' | 'artist', onSubscribed: () => void) {
+  let subscribed = false
+  return {
+    onStart: () => track('newsletter-submit', { audience }),
+    onSuccess() {
+      subscribed = true
+      track('newsletter-subscribed', { audience })
+      onSubscribed()
+    },
+    // Inertia calls onFinish even for network failures that bypass onError.
+    onFinish(visit: { cancelled: boolean; interrupted: boolean }) {
+      if (!subscribed && !visit.cancelled && !visit.interrupted) {
+        track('newsletter-error', { audience })
+      }
+    },
+  }
+}
+
+export function trackReleaseOpened(release: string) {
+  track('release-opened', { release })
+}
+
+const platforms = new Set(['spotify', 'apple-music', 'deezer', 'youtube', 'soundcloud', 'tidal'])
+
+export function trackPlatformOpened(platform: string, release: string) {
+  track('platform-opened', { platform: platforms.has(platform) ? platform : 'other', release })
+}
+
+export function trackTimelineReleaseClick(release: string) {
+  track('timeline-release-click', { release })
+}

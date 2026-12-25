@@ -1,3 +1,4 @@
+import { trackPlatformOpened, trackReleaseOpened } from '../../lib/analytics.js'
 import React, { useEffect, useMemo, useState } from 'react'
 import AppLayout from '~/layouts/AppLayout'
 import { Head, Link } from '@inertiajs/react'
@@ -325,6 +326,10 @@ const ReleaseShow: React.FC<ReleaseShowProps> = ({ release, shareUrl }) => {
   }, [release.artist, release.featuredArtists])
 
   useEffect(() => {
+    trackReleaseOpened(release.slug)
+  }, [release.slug])
+
+  useEffect(() => {
     if (extraLinks.length === 0) {
       setShowMorePlatforms(false)
     }
@@ -509,6 +514,7 @@ const ReleaseShow: React.FC<ReleaseShowProps> = ({ release, shareUrl }) => {
                             <TooltipTrigger asChild>
                               <a
                                 href={link.url}
+                                onClick={() => trackPlatformOpened(link.key, release.slug)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`Écouter sur ${link.label}`}
@@ -554,7 +560,10 @@ const ReleaseShow: React.FC<ReleaseShowProps> = ({ release, shareUrl }) => {
                                   rel="noopener noreferrer"
                                   aria-label={`Écouter sur ${link.label}`}
                                   className="group inline-flex min-w-[64px] flex-col items-center justify-center gap-1"
-                                  onClick={() => setShowMorePlatforms(false)}
+                                  onClick={() => {
+                                    trackPlatformOpened(link.key, release.slug)
+                                    setShowMorePlatforms(false)
+                                  }}
                                 >
                                   <span
                                     className="inline-flex h-11 w-11 items-center justify-center rounded-full border bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
